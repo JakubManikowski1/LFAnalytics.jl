@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.jlcov
+*.cov
+*.mem
+/local/
+/data/
+/secrets/
+/Manifest.toml
+/Manifest-v*.toml
