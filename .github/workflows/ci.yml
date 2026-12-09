@@ -1,0 +1,36 @@
+name: Julia library CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  library:
+    name: Julia 1.13.4 library tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run standalone library regression offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          image='docker.io/library/julia@sha256:72f205436cbae705df7d816f9a40443e5d4b5d40d8ed768cfd6708d4edea0524'
+          stage=$(mktemp -d "$RUNNER_TEMP/lf-library.XXXXXX")
+          trap 'rm -rf -- "$stage"' EXIT
+          git archive HEAD Project.toml src test | tar -xf - -C "$stage"
+          test -z "$(find "$stage" -type l -print)"
+          docker pull --platform linux/amd64 "$image"
+          docker run --rm --platform linux/amd64 --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
+            --tmpfs /tmp:rw,exec,nosuid,nodev,size=512m --mount "type=bind,source=$stage,target=/src,readonly" \
+            -e HOME=/tmp -e JULIA_DEPOT_PATH=/tmp/lf-depot -e JULIA_LOAD_PATH=@:@stdlib \
+            -e JULIA_PKG_OFFLINE=true -w /src "$image" \
+            julia --startup-file=no --history-file=no --project=/src -e '
+              @assert VERSION == v"1.13.4"
+              using LFAnalytics
+              @assert realpath(pathof(LFAnalytics)) == "/src/src/LFAnalytics.jl"
+              include("/src/test/runtests.jl")'
