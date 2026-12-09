@@ -2,9 +2,11 @@
 
 An independent financial and business analytics library for Julia.
 
-Status: private development, unreleased proof of concept. Intended license: MIT,
-subject to IP ownership and release approval. No production data or LF-specific
-business logic belongs here.
+Status: pre-release development. Licensed under MIT; see [LICENSE](LICENSE).
+No production data or LF-specific business logic belongs here.
+
+Development changes are merged through pull requests and CI. Versioned
+releases are separate, reviewed milestones; a merge is not a release.
 
 ## Local development
 

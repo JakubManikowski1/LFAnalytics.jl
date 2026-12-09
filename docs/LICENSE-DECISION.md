@@ -1,6 +1,6 @@
 # License decision
 
-MIT is the intended public license. The repository is currently private and
-unreleased. Confirm the legal rights holder and authority to license the code,
-then install the standard MIT LICENSE with the correct copyright notice before
-public release. This document does not grant a public license.
+MIT is the approved license for the library; the root LICENSE contains its
+terms and copyright notice. Repository visibility and versioned releases are
+separate decisions. Proprietary downstream applications are outside the scope
+of this repository's license.
