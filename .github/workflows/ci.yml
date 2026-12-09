@@ -26,7 +26,7 @@ jobs:
           docker pull --platform linux/amd64 "$image"
           docker run --rm --platform linux/amd64 --network none --read-only --cap-drop ALL \
             --security-opt no-new-privileges --user "$(id -u):$(id -g)" \
-            --tmpfs /tmp:rw,nosuid,nodev,size=512m --mount "type=bind,source=$stage,target=/src,readonly" \
+            --tmpfs /tmp:rw,exec,nosuid,nodev,size=512m --mount "type=bind,source=$stage,target=/src,readonly" \
             -e HOME=/tmp -e JULIA_DEPOT_PATH=/tmp/lf-depot -e JULIA_LOAD_PATH=@:@stdlib \
             -e JULIA_PKG_OFFLINE=true -w /src "$image" \
             julia --startup-file=no --history-file=no --project=/src -e '
