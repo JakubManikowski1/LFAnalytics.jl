@@ -21,6 +21,7 @@ using LFAnalytics
 end
 
 include("financial_months.jl")
+include("profitability.jl")
 
 include("category_breakdown.jl")
 

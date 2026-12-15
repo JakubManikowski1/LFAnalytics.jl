@@ -26,4 +26,7 @@ The sample amounts are synthetic PLN grosz. The result is 800,000 grosz;
 the exact result margin is 8/55 (approximately 14.55%). The function assumes
 comparable, already validated totals. It is not a statutory profit calculation.
 
+For exact margin and markup, see [`profitability_summary`](docs/PROFITABILITY.md).
+The monthly overload respects source coverage and retains period metadata.
+
 See `docs/` for the provisional charter, methodology and model specification.
