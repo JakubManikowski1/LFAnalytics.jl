@@ -30,6 +30,7 @@ function financial_summary(revenue_minor::Union{Int64,Missing},
 end
 
 include("financial_months.jl")
+include("profitability.jl")
 
 include("category_breakdown.jl")
 
