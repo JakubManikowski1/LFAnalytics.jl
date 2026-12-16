@@ -29,4 +29,7 @@ comparable, already validated totals. It is not a statutory profit calculation.
 For exact margin and markup, see [`profitability_summary`](docs/PROFITABILITY.md).
 The monthly overload respects source coverage and retains period metadata.
 
+See [Cost-volume-profit analysis](docs/COST_VOLUME_PROFIT.md) for contribution
+margin, break-even units and revenue, margin of safety and target profit.
+
 See `docs/` for the provisional charter, methodology and model specification.
