@@ -32,4 +32,9 @@ The monthly overload respects source coverage and retains period metadata.
 See [Cost-volume-profit analysis](docs/COST_VOLUME_PROFIT.md) for contribution
 margin, break-even units and revenue, margin of safety and target profit.
 
+See [CVP scenarios and sensitivity](docs/CVP_SENSITIVITY.md) for exact scenario
+comparisons, driver effects and one-factor analysis.
+
+The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
+
 See `docs/` for the provisional charter, methodology and model specification.
