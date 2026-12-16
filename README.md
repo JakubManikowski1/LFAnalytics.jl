@@ -35,6 +35,9 @@ margin, break-even units and revenue, margin of safety and target profit.
 See [CVP scenarios and sensitivity](docs/CVP_SENSITIVITY.md) for exact scenario
 comparisons, driver effects and one-factor analysis.
 
+See [Budget vs actual](docs/BUDGET_ACTUAL.md) for versioned monthly budgets,
+exact deviations and completeness-aware result reconciliation.
+
 The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
 
 See `docs/` for the provisional charter, methodology and model specification.

@@ -12,6 +12,18 @@ function _validate_coverage(value::_AMOUNT, coverage::Symbol)
     return nothing
 end
 
+# Shared dimensions for actual totals and calendar-month plans.
+function _validate_monthly_dimensions(period::Date, currency::AbstractString,
+                                      scale::Integer, basis::Symbol)
+    day(period) == 1 || throw(ArgumentError("Period must start on day 1"))
+    ncodeunits(currency) == 3 && all(c -> 'A' <= c <= 'Z', currency) ||
+        throw(ArgumentError("Currency must be a three-letter uppercase code"))
+    !(scale isa Bool) && 0 <= scale <= 9 || throw(ArgumentError("Invalid scale"))
+    basis in (:recorded_income_expense, :revenue_only, :management_accrual) ||
+        throw(ArgumentError("Unsupported basis"))
+    return nothing
+end
+
 """
     MonthlyTotals(period, through; currency, scale, basis, period_status,
                   revenue_minor=missing, costs_minor=missing,
@@ -47,14 +59,9 @@ struct MonthlyTotals
                            costs_minor::_AMOUNT=missing,
                            revenue_coverage::Symbol=:unknown,
                            costs_coverage::Symbol=:unknown)
-        day(period) == 1 || throw(ArgumentError("Period must start on day 1"))
+        _validate_monthly_dimensions(period, currency, scale, basis)
         period <= through <= lastdayofmonth(period) ||
             throw(ArgumentError("Cutoff must be within period"))
-        ncodeunits(currency) == 3 && all(c -> 'A' <= c <= 'Z', currency) ||
-            throw(ArgumentError("Currency must be a three-letter uppercase code"))
-        !(scale isa Bool) && 0 <= scale <= 9 || throw(ArgumentError("Invalid scale"))
-        basis in (:recorded_income_expense, :revenue_only, :management_accrual) ||
-            throw(ArgumentError("Unsupported basis"))
         period_status in (:open, :closed, :reopened) ||
             throw(ArgumentError("Invalid period status"))
         period_status != :closed || through == lastdayofmonth(period) ||
