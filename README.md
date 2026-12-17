@@ -45,6 +45,9 @@ See [Monthly forecasting and backtesting](docs/MONTHLY_FORECAST.md) for
 naive, seasonal-naive and exact simple exponential smoothing forecasts,
 with expanding-window rolling-origin error metrics.
 
+See [Monthly seasonality](docs/SEASONALITY.md) for retrospective additive
+decomposition, median seasonal effects and descriptive profile stability.
+
 The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
 
 See `docs/` for the provisional charter, methodology and model specification.
