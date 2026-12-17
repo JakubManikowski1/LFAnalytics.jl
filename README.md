@@ -51,6 +51,9 @@ decomposition, median seasonal effects and descriptive profile stability.
 See [Calendar seasonality](docs/CALENDAR_SEASONALITY.md) for additional daily,
 weekly, monthly within-quarter and quarterly analysis with a shared exact core.
 
+See [Exact bounded integer allocation](docs/INTEGER_ALLOCATION.md) for
+resource-constrained optimization, feasible alternatives and certified objective bounds.
+
 The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
 
 See `docs/` for the provisional charter, methodology and model specification.
