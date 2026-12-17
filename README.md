@@ -41,6 +41,10 @@ exact deviations and completeness-aware result reconciliation.
 See [13-week cash-flow forecast](docs/CASH_FORECAST.md) for a deterministic
 weekly projection from explicit opening cash and dated expected movements.
 
+See [Monthly forecasting and backtesting](docs/MONTHLY_FORECAST.md) for
+naive, seasonal-naive and exact simple exponential smoothing forecasts,
+with expanding-window rolling-origin error metrics.
+
 The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
 
 See `docs/` for the provisional charter, methodology and model specification.

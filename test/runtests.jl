@@ -32,6 +32,7 @@ include("budget_actual.jl")
 
 include("cash_flow.jl")
 include("cash_forecast.jl")
+include("monthly_forecast.jl")
 include("aging.jl")
 
 include("period_observations.jl")
