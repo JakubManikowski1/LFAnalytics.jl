@@ -80,3 +80,9 @@ observations, but the centered moving-average trend is not robust to outliers.
 There is no STL, multiplicative decomposition, hypothesis test or automatic
 threshold calibration. The retrospective trend uses later observations;
 for forecasting/backtests refit using only the training prefix (no lookahead).
+
+## Additional calendar frequencies
+
+For quarterly, weekly, daily or within-quarter monthly seasonality, use
+[calendar_seasonality](CALENDAR_SEASONALITY.md). The original monthly method
+and its return contract remain unchanged.
