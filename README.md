@@ -48,6 +48,9 @@ with expanding-window rolling-origin error metrics.
 See [Monthly seasonality](docs/SEASONALITY.md) for retrospective additive
 decomposition, median seasonal effects and descriptive profile stability.
 
+See [Calendar seasonality](docs/CALENDAR_SEASONALITY.md) for additional daily,
+weekly, monthly within-quarter and quarterly analysis with a shared exact core.
+
 The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
 
 See `docs/` for the provisional charter, methodology and model specification.
