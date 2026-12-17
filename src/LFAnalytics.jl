@@ -33,6 +33,7 @@ include("financial_months.jl")
 include("profitability.jl")
 include("cost_volume_profit.jl")
 include("cvp_sensitivity.jl")
+include("integer_allocation.jl")
 
 include("category_breakdown.jl")
 
