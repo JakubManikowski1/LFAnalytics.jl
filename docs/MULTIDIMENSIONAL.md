@@ -125,3 +125,7 @@ direct costs are not a complete total-cost basis unless explicitly declared
 and reconciled as such. Profitability must be interpreted according to that
 basis. This API does not compare time snapshots, perform historical
 restatement, assign shared costs or compute non-additive measures.
+
+For explicit shared-cost drivers and reconciled attributed profitability, see
+[Shared-cost allocation](SHARED_COST_ALLOCATION.md). Allocation precedes report
+selection; the base additive aggregation method does not infer allocation.
