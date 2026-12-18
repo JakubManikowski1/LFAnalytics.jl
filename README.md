@@ -60,6 +60,9 @@ aggregation across hierarchies, selection and coverage-aware segment profitabili
 See [Multidimensional variance](docs/MULTIDIMENSIONAL_VARIANCE.md) for exact
 comparison of compatible snapshots and additive result bridges.
 
+See [Comparable calendar reporting](docs/CALENDAR_REPORTING.md) for quarter/year/YTD
+aggregation, exact year-over-year changes and multi-year reports.
+
 The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
 
 See `docs/` for the provisional charter, methodology and model specification.

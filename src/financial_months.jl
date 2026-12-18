@@ -78,7 +78,7 @@ end
 
 _complete(value, coverage) = coverage == :complete ? value : missing
 
-function _same_basis(a::MonthlyTotals, b::MonthlyTotals)
+function _same_basis(a, b)
     (a.currency, a.scale, a.basis) == (b.currency, b.scale, b.basis) ||
         throw(ArgumentError("Currency, scale and basis must match"))
     return nothing
@@ -108,11 +108,11 @@ function monthly_summary(t::MonthlyTotals)
             result_reason, margin_reason)
 end
 
-function _change(current::_AMOUNT, previous::_AMOUNT)
+function _change(current::Union{Integer,Missing}, previous::Union{Integer,Missing})
     if ismissing(current) || ismissing(previous)
         return (delta_minor=missing, relative_change=missing)
     end
-    # Widen differences: a valid difference of two Int64 amounts can exceed Int64.
+    # Widen differences before subtraction, including already-wide dimension amounts.
     delta_minor = BigInt(current) - BigInt(previous)
     relative_change = previous > 0 ? delta_minor // BigInt(previous) : missing
     return (; delta_minor, relative_change)
@@ -132,19 +132,33 @@ function compare_months(current::MonthlyTotals, previous::MonthlyTotals)
     previous.period + Month(1) == current.period ||
         throw(ArgumentError("Comparison requires consecutive months"))
     if current.period_status != :closed || previous.period_status != :closed
-        unavailable = _change(missing, missing)
-        return (; status=:not_closed, revenue=unavailable, costs=unavailable,
-                result=unavailable, margin_change_pp=missing)
+        return (; status=:not_closed, _unavailable_financial_changes()...)
     end
-    a, b = monthly_summary(current), monthly_summary(previous)
-    revenue = _change(_complete(a.revenue_minor, a.revenue_coverage),
-                      _complete(b.revenue_minor, b.revenue_coverage))
-    costs = _change(_complete(a.costs_minor, a.costs_coverage),
-                    _complete(b.costs_minor, b.costs_coverage))
+    a, b = _complete_month_summary(current), _complete_month_summary(previous)
+    return (; status=:closed_periods, _financial_changes(a, b)...)
+end
+
+# Comparisons consume complete totals only. Keep the public monthly summary's
+# observed partial amounts unchanged for existing callers.
+function _complete_month_summary(t::MonthlyTotals)
+    s = monthly_summary(t)
+    return (; revenue_minor=_complete(s.revenue_minor, s.revenue_coverage),
+        costs_minor=_complete(s.costs_minor, s.costs_coverage), s.result_minor, s.margin)
+end
+
+function _financial_changes(a, b)
+    revenue = _change(a.revenue_minor, b.revenue_minor)
+    costs = _change(a.costs_minor, b.costs_minor)
     result = _change(a.result_minor, b.result_minor)
     margin_change_pp = ismissing(a.margin) || ismissing(b.margin) ? missing :
         (a.margin - b.margin) * 100
-    return (; status=:closed_periods, revenue, costs, result, margin_change_pp)
+    return (; revenue, costs, result, margin_change_pp)
+end
+
+function _unavailable_financial_changes()
+    unavailable = _change(missing, missing)
+    return (; revenue=unavailable, costs=unavailable, result=unavailable,
+              margin_change_pp=missing)
 end
 
 function _checked_total(values)
@@ -166,11 +180,19 @@ aggregate amounts, not the arithmetic mean of monthly margins.
 This intentionally implements calendar years only, with no fiscal-year logic.
 """
 function year_to_date(months::AbstractVector{MonthlyTotals}, period::Date)
-    day(period) == 1 || throw(ArgumentError("Period must start on day 1"))
-    expected = [Date(year(period), m, 1) for m in 1:month(period)]
+    window = _monthly_window(months, Date(year(period), 1, 1), period)
+    return (; period, window.summary...)
+end
+
+# The common calendar-window accumulator is also used for quarters and years.
+function _monthly_window(months::AbstractVector{MonthlyTotals}, start_month::Date, period::Date)
+    day(start_month) == 1 && day(period) == 1 ||
+        throw(ArgumentError("Period must start on day 1"))
+    start_month <= period || throw(ArgumentError("Invalid month window"))
+    expected = collect(start_month:Month(1):period)
     selected = Dict{Date,MonthlyTotals}()
     for t in months
-        year(t.period) == year(period) && t.period <= period || continue
+        start_month <= t.period <= period || continue
         haskey(selected, t.period) && throw(ArgumentError("Duplicate month"))
         selected[t.period] = t
     end
@@ -196,11 +218,19 @@ function year_to_date(months::AbstractVector{MonthlyTotals}, period::Date)
     c = can_sum ? _checked_total([_complete(t.costs_minor, t.costs_coverage)
                                   for t in available]) : missing
     s = financial_summary(r, c)
-    return (; period, status, missing_periods,
+    summary = (; status, missing_periods,
             through=haskey(selected, period) ? selected[period].through : missing,
             currency=isempty(available) ? missing : first(available).currency,
             scale=isempty(available) ? missing : first(available).scale,
             basis=isempty(available) ? missing : first(available).basis,
             revenue_minor=r, costs_minor=c, result_minor=s.result_minor,
             margin=s.margin)
+    period_status = haskey(selected, period) ? selected[period].period_status : missing
+    revenue_coverage = _window_coverage(r, available, :revenue_minor)
+    costs_coverage = _window_coverage(c, available, :costs_minor)
+    return (; summary, period_status, revenue_coverage, costs_coverage)
 end
+
+# A partial window is evidence of observations, not a complete monetary total.
+_window_coverage(total, available, field) = !ismissing(total) ? :complete :
+    any(t -> !ismissing(getproperty(t, field)), available) ? :partial : :unknown

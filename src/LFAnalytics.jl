@@ -51,5 +51,6 @@ include("calendar_seasonality.jl")
 include("aging.jl")
 
 include("period_observations.jl")
+include("calendar_reporting.jl")
 
 end

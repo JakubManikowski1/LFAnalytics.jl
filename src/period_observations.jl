@@ -16,20 +16,22 @@ classification, threshold policy, forecast or causal claim is made here.
 function period_observations(current::MonthlyTotals,
         previous::Union{Nothing,MonthlyTotals}=nothing)
     s = monthly_summary(current)
-    c = previous === nothing ? nothing : compare_months(current, previous)
-    revenue_delta = c === nothing ? missing : c.revenue.delta_minor
-    result_delta = c === nothing ? missing : c.result.delta_minor
-    revenue_growth = c === nothing ? missing : c.revenue.relative_change
-    cost_growth = c === nothing ? missing : c.costs.relative_change
-    margin_change_pp = c === nothing ? missing : c.margin_change_pp
+    c = previous === nothing ? _unavailable_financial_changes() : compare_months(current, previous)
     return (; period=s.period, through=s.through, currency=s.currency, scale=s.scale,
         basis=s.basis, period_status=s.period_status,
-        comparison_status=c === nothing ? :missing_previous : c.status,
-        recorded_result_minor=s.result_minor, revenue_delta_minor=revenue_delta,
-        result_delta_minor=result_delta, revenue_growth, cost_growth, margin_change_pp,
-        negative_result=_observe(x -> x < 0, s.result_minor),
-        revenue_decreased=_observe(x -> x < 0, revenue_delta),
-        result_decreased=_observe(x -> x < 0, result_delta),
-        cost_growth_exceeds_revenue=_observe((k,r) -> k > 0 && k > r, cost_growth,revenue_growth),
-        margin_decreased=_observe(x -> x < 0, margin_change_pp))
+        comparison_status=previous === nothing ? :missing_previous : c.status,
+        recorded_result_minor=s.result_minor, revenue_delta_minor=c.revenue.delta_minor,
+        result_delta_minor=c.result.delta_minor, revenue_growth=c.revenue.relative_change,
+        cost_growth=c.costs.relative_change, c.margin_change_pp,
+        _financial_observation_flags(s.result_minor, c)...)
+end
+
+# Neutral three-valued facts, also valid for explicitly comparable longer windows.
+function _financial_observation_flags(result_minor, c)
+    return (; negative_result=_observe(x -> x < 0, result_minor),
+        revenue_decreased=_observe(x -> x < 0, c.revenue.delta_minor),
+        result_decreased=_observe(x -> x < 0, c.result.delta_minor),
+        cost_growth_exceeds_revenue=_observe((k,r) -> k > 0 && k > r,
+            c.costs.relative_change, c.revenue.relative_change),
+        margin_decreased=_observe(x -> x < 0, c.margin_change_pp))
 end
