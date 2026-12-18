@@ -11,6 +11,17 @@ function _segment_profitability(revenue,costs)
         revenue_coverage=revenue.coverage,costs_coverage=costs.coverage,result_reason,margin_reason)
 end
 
+function _segment_measure_currency(revenue_measure,cost_measure)
+    revenue_measure.measure_id!=cost_measure.measure_id ||
+        throw(ArgumentError("Revenue and cost measures must be distinct"))
+    (revenue_measure.unit_id,revenue_measure.scale)==(cost_measure.unit_id,cost_measure.scale) ||
+        throw(ArgumentError("Revenue and cost currency and scale must match"))
+    currency = revenue_measure.unit_id
+    ncodeunits(currency)==3 && all(c->'A'<=c<='Z',currency) ||
+        throw(ArgumentError("Expected a three-letter uppercase currency"))
+    return currency
+end
+
 """
     segment_profitability(facts, dimensions, revenue_measure, cost_measure; group_by, filters=[])
 
@@ -28,13 +39,7 @@ function segment_profitability(facts::AbstractVector{DimensionFact},
                                revenue_measure::DimensionMeasure,cost_measure::DimensionMeasure;
                                group_by::AbstractVector,
                                filters::AbstractVector{DimensionFilter}=DimensionFilter[])
-    revenue_measure.measure_id!=cost_measure.measure_id ||
-        throw(ArgumentError("Revenue and cost measures must be distinct"))
-    (revenue_measure.unit_id,revenue_measure.scale)==(cost_measure.unit_id,cost_measure.scale) ||
-        throw(ArgumentError("Revenue and cost currency and scale must match"))
-    currency = revenue_measure.unit_id
-    ncodeunits(currency)==3 && all(c->'A'<=c<='Z',currency) ||
-        throw(ArgumentError("Expected a three-letter uppercase currency"))
+    currency = _segment_measure_currency(revenue_measure,cost_measure)
     aggregation = multidimensional_aggregate(facts,dimensions,[revenue_measure,cost_measure];group_by,filters)
     ri = findfirst(m->m.measure_id==revenue_measure.measure_id,aggregation.measures)
     ci = findfirst(m->m.measure_id==cost_measure.measure_id,aggregation.measures)

@@ -38,6 +38,7 @@ include("integer_allocation.jl")
 include("category_breakdown.jl")
 include("multidimensional.jl")
 include("segment_profitability.jl")
+include("multidimensional_variance.jl")
 
 include("variance_analysis.jl")
 include("budget_actual.jl")

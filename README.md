@@ -57,6 +57,9 @@ resource-constrained optimization, feasible alternatives and certified objective
 See [Multidimensional analytics](docs/MULTIDIMENSIONAL.md) for exact additive
 aggregation across hierarchies, selection and coverage-aware segment profitability.
 
+See [Multidimensional variance](docs/MULTIDIMENSIONAL_VARIANCE.md) for exact
+comparison of compatible snapshots and additive result bridges.
+
 The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
 
 See `docs/` for the provisional charter, methodology and model specification.

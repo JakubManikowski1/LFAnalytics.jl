@@ -225,6 +225,16 @@ function _dimension_source(m,raw)
     return m.coverage==:complete ? :matched : :not_checked
 end
 
+function _dimension_measure_index(measures)
+    isempty(measures) && throw(ArgumentError("At least one measure required"))
+    metric = Dict{String,DimensionMeasure}()
+    for m in measures
+        haskey(metric,m.measure_id) && throw(ArgumentError("Duplicate measure"))
+        metric[m.measure_id] = m
+    end
+    return metric
+end
+
 """
     multidimensional_aggregate(facts, dimensions, measures; group_by, filters=[])
 
@@ -245,12 +255,7 @@ function multidimensional_aggregate(facts::AbstractVector{DimensionFact},
                                     measures::AbstractVector{DimensionMeasure};
                                     group_by::AbstractVector,
                                     filters::AbstractVector{DimensionFilter}=DimensionFilter[])
-    isempty(measures) && throw(ArgumentError("At least one measure required"))
-    metric = Dict{String,DimensionMeasure}()
-    for m in measures
-        haskey(metric,m.measure_id) && throw(ArgumentError("Duplicate measure"))
-        metric[m.measure_id] = m
-    end
+    metric = _dimension_measure_index(measures)
     ordered = sort(collect(measures);by=m->m.measure_id)
     domains = _dimension_domains(dimensions)
     groupspec = _dimension_grouping(domains,group_by)
