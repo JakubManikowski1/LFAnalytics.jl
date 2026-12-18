@@ -16,23 +16,26 @@ of causality. Caller guarantees common entity and source methodology.
 """
 function result_variance(current::MonthlyTotals, previous::MonthlyTotals)
     changes = compare_months(current, previous)
-    revenue_effect_minor = changes.revenue.delta_minor
-    cost_effect_minor = ismissing(changes.costs.delta_minor) ? missing :
-        -changes.costs.delta_minor
-    result_delta_minor = changes.result.delta_minor
+    bridge = _financial_bridge(changes.revenue.delta_minor, changes.costs.delta_minor,
+                               changes.result.delta_minor)
+    status = changes.status == :not_closed ? :not_closed :
+        ismissing(bridge.residual_minor) ? :incomplete_inputs : :complete
+    return (; status, current_period=current.period, previous_period=previous.period,
+            currency=current.currency, scale=current.scale, basis=current.basis, bridge...)
+end
+
+# Shared additive reconciliation for temporal and multidimensional comparisons.
+function _financial_bridge(revenue_delta, cost_delta, result_delta)
+    revenue_effect_minor = revenue_delta
+    cost_effect_minor = ismissing(cost_delta) ? missing : -cost_delta
+    result_delta_minor = result_delta
     residual_minor = if any(ismissing, (revenue_effect_minor, cost_effect_minor, result_delta_minor))
         missing
     else
         result_delta_minor - (revenue_effect_minor + cost_effect_minor)
     end
-    status = changes.status == :not_closed ? :not_closed :
-        ismissing(residual_minor) ? :incomplete_inputs : :complete
-    if status == :complete
-        iszero(residual_minor) || error("Financial variance invariant violated")
-    end
-    return (; status, current_period=current.period, previous_period=previous.period,
-            currency=current.currency, scale=current.scale, basis=current.basis,
-            revenue_effect_minor, cost_effect_minor, result_delta_minor, residual_minor)
+    ismissing(residual_minor) || iszero(residual_minor) || error("Financial variance invariant violated")
+    return (; revenue_effect_minor, cost_effect_minor, result_delta_minor, residual_minor)
 end
 
 """

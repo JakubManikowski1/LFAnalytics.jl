@@ -9,9 +9,8 @@ function _mda_variance_cell(c)
 end
 
 function _mda_variance_change(current,previous)
-    a,b = current.amount,previous.amount
-    delta = ismissing(a) || ismissing(b) ? missing : a-b
-    relative = ismissing(delta) || b<=0 ? missing : delta//b
+    change = _change(current.amount, previous.amount)
+    delta, relative = change.delta_minor, change.relative_change
     delta_reason = ismissing(delta) ? :incomplete_inputs : :ok
     relative_reason = ismissing(delta) ? delta_reason : ismissing(relative) ? :nonpositive_base : :ok
     return (; current=_mda_variance_cell(current),previous=_mda_variance_cell(previous),
@@ -99,18 +98,13 @@ end
 function _mda_profit_variance(revenue,costs)
     current = _segment_profitability(revenue.current,costs.current)
     previous = _segment_profitability(revenue.previous,costs.previous)
-    revenue_effect = revenue.delta_amount
-    cost_effect = ismissing(costs.delta_amount) ? missing : -costs.delta_amount
-    result_delta = ismissing(current.result_minor) || ismissing(previous.result_minor) ?
-        missing : current.result_minor-previous.result_minor
-    residual = ismissing(result_delta) ? missing : result_delta-revenue_effect-cost_effect
-    ismissing(residual) || iszero(residual) || error("Segment result bridge failed")
+    result_delta = _change(current.result_minor, previous.result_minor).delta_minor
+    bridge = _financial_bridge(revenue.delta_amount, costs.delta_amount, result_delta)
     margin_delta = ismissing(current.margin) || ismissing(previous.margin) ?
         missing : current.margin-previous.margin
     margin_reason = ismissing(result_delta) ? :incomplete_inputs :
         ismissing(margin_delta) ? :nonpositive_revenue : :ok
-    return (; current,previous,revenue_effect_minor=revenue_effect,cost_effect_minor=cost_effect,
-        result_delta_minor=result_delta,residual_minor=residual,margin_delta,
+    return (; current, previous, bridge..., margin_delta,
         result_reason=ismissing(result_delta) ? :incomplete_inputs : :ok,margin_reason)
 end
 
