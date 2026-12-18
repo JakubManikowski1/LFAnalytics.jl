@@ -57,6 +57,9 @@ resource-constrained optimization, feasible alternatives and certified objective
 See [Multidimensional analytics](docs/MULTIDIMENSIONAL.md) for exact additive
 aggregation across hierarchies, selection and coverage-aware segment profitability.
 
+See [Shared-cost allocation](docs/SHARED_COST_ALLOCATION.md) for explicit driver
+weights, exact rounding, unallocated costs and attributed profitability.
+
 See [Multidimensional variance](docs/MULTIDIMENSIONAL_VARIANCE.md) for exact
 comparison of compatible snapshots and additive result bridges.
 

@@ -11,6 +11,14 @@ function _segment_profitability(revenue,costs)
         revenue_coverage=revenue.coverage,costs_coverage=costs.coverage,result_reason,margin_reason)
 end
 
+function _segment_reconcile(selected,groups)
+    if !ismissing(selected.result_minor)
+        sum((g.result_minor for g in groups);init=big(0))==selected.result_minor ||
+            error("Segment result reconciliation failed")
+    end
+    return nothing
+end
+
 function _segment_measure_currency(revenue_measure,cost_measure)
     revenue_measure.measure_id!=cost_measure.measure_id ||
         throw(ArgumentError("Revenue and cost measures must be distinct"))
@@ -46,10 +54,7 @@ function segment_profitability(facts::AbstractVector{DimensionFact},
     selected = _segment_profitability(aggregation.measures[ri].selected,aggregation.measures[ci].selected)
     groups = [(; g.key,_segment_profitability(g.measures[ri],g.measures[ci])...)
               for g in aggregation.groups]
-    if !ismissing(selected.result_minor)
-        sum((g.result_minor for g in groups);init=big(0))==selected.result_minor ||
-            error("Segment result reconciliation failed")
-    end
+    _segment_reconcile(selected,groups)
     return (; currency,scale=revenue_measure.scale,revenue_measure_id=revenue_measure.measure_id,
         cost_measure_id=cost_measure.measure_id,aggregation,selected,groups)
 end
