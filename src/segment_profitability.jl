@@ -24,7 +24,10 @@ function _segment_measure_currency(revenue_measure,cost_measure)
         throw(ArgumentError("Revenue and cost measures must be distinct"))
     (revenue_measure.unit_id,revenue_measure.scale)==(cost_measure.unit_id,cost_measure.scale) ||
         throw(ArgumentError("Revenue and cost currency and scale must match"))
-    currency = revenue_measure.unit_id
+    return _dimension_currency(revenue_measure.unit_id)
+end
+
+function _dimension_currency(currency)
     ncodeunits(currency)==3 && all(c->'A'<=c<='Z',currency) ||
         throw(ArgumentError("Expected a three-letter uppercase currency"))
     return currency
