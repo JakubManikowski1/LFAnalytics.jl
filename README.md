@@ -66,6 +66,9 @@ weights, exact rounding, unallocated costs and attributed profitability.
 See [Multidimensional variance](docs/MULTIDIMENSIONAL_VARIANCE.md) for exact
 comparison of compatible snapshots and additive result bridges.
 
+See [Price–Volume–Mix](docs/PRICE_VOLUME_MIX.md) for exact comparable-product
+revenue attribution, entry/exit activity and unattributed changes.
+
 See [Comparable calendar reporting](docs/CALENDAR_REPORTING.md) for quarter/year/YTD
 aggregation, exact year-over-year changes and multi-year reports.
 

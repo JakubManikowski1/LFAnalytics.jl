@@ -31,6 +31,7 @@ include("multidimensional.jl")
 include("portfolio_concentration.jl")
 include("shared_cost_allocation.jl")
 include("multidimensional_variance.jl")
+include("price_volume_mix.jl")
 
 include("variance_analysis.jl")
 include("budget_actual.jl")
