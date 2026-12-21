@@ -28,6 +28,7 @@ include("integer_allocation.jl")
 
 include("category_breakdown.jl")
 include("multidimensional.jl")
+include("portfolio_concentration.jl")
 include("shared_cost_allocation.jl")
 include("multidimensional_variance.jl")
 
