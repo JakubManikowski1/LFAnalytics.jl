@@ -129,3 +129,7 @@ restatement, assign shared costs or compute non-additive measures.
 For explicit shared-cost drivers and reconciled attributed profitability, see
 [Shared-cost allocation](SHARED_COST_ALLOCATION.md). Allocation precedes report
 selection; the base additive aggregation method does not infer allocation.
+
+For concentration at an explicit grouping grain, see
+[Portfolio concentration](PORTFOLIO_CONCENTRATION.md). It composes this
+aggregation with the same exact share mathematics used by category_breakdown.

@@ -57,6 +57,9 @@ resource-constrained optimization, feasible alternatives and certified objective
 See [Multidimensional analytics](docs/MULTIDIMENSIONAL.md) for exact additive
 aggregation across hierarchies, selection and coverage-aware segment profitability.
 
+See [Portfolio concentration](docs/PORTFOLIO_CONCENTRATION.md) for exact
+shares, top-N, HHI and effective group count at explicit hierarchical grains.
+
 See [Shared-cost allocation](docs/SHARED_COST_ALLOCATION.md) for explicit driver
 weights, exact rounding, unallocated costs and attributed profitability.
 

@@ -25,6 +25,40 @@ function _structure_int64(value::BigInt)
     return Int64(value)
 end
 
+# Both the flat Basic structure and multidimensional portfolios use the
+# same signed-net ordering and concentration mathematics. Callers reconcile
+# their own sources first; no re-aggregation or narrowing occurs here.
+function _concentration_sort!(groups, amount, identity)
+    return sort!(groups; lt=(a,b) -> amount(a)==amount(b) ?
+        isless(identity(a),identity(b)) : amount(a)>amount(b))
+end
+
+function _concentration_profile(amounts, coverage, total, top_ns)
+    reason = if coverage != :complete
+        coverage == :unknown ? :unknown_coverage : :partial_coverage
+    elseif total <= 0
+        :nonpositive_total
+    elseif any(v->v<0,amounts)
+        :negative_category
+    else
+        :ok
+    end
+    if reason != :ok
+        return (; share_reason=reason,shares=fill(missing,length(amounts)),
+            cumulative_shares=fill(missing,length(amounts)),
+            top_shares=[(; n,share=missing) for n in top_ns],hhi=missing,
+            effective_group_count=missing)
+    end
+    denominator = BigInt(total)
+    shares = [BigInt(v)//denominator for v in amounts]
+    cumulative_shares = cumsum(shares)
+    last(cumulative_shares)==1 || error("Concentration shares do not reconcile")
+    hhi = sum((x*x for x in shares);init=big(0)//big(1))
+    top_shares = [(; n,share=cumulative_shares[min(n,length(shares))]) for n in top_ns]
+    return (; share_reason=reason,shares,cumulative_shares,top_shares,hhi,
+        effective_group_count=inv(hhi))
+end
+
 """
     category_breakdown(rows; coverage, expected_minor=missing)
 
@@ -59,8 +93,7 @@ function category_breakdown(rows::AbstractVector{CategoryAmount};
         sums[row.category] = get(sums, row.category, BigInt(0)) + BigInt(row.amount_minor)
     end
     groups = [(category=k, amount_minor=_structure_int64(v)) for (k,v) in sums]
-    sort!(groups; lt=(a,b) -> a.amount_minor == b.amount_minor ?
-          isless(a.category, b.category) : a.amount_minor > b.amount_minor)
+    _concentration_sort!(groups,g->g.amount_minor,g->g.category)
     total = BigInt(0)
     for group in groups
         total += BigInt(group.amount_minor)
@@ -69,32 +102,12 @@ function category_breakdown(rows::AbstractVector{CategoryAmount};
     if coverage == :complete && observed_total_minor != expected_minor
         throw(ArgumentError("Complete category amounts do not reconcile with expected total"))
     end
-    reason = if coverage != :complete
-        coverage == :unknown ? :unknown_coverage : :partial_coverage
-    elseif total <= 0
-        :nonpositive_total
-    elseif any(g -> g.amount_minor < 0, groups)
-        :negative_category
-    else
-        :ok
-    end
-    entries = [(category=g.category, amount_minor=g.amount_minor,
-                share=reason == :ok ? BigInt(g.amount_minor) // total : missing)
-               for g in groups]
-    concentration = if reason == :ok
-        top3 = BigInt(0)
-        hhi = BigInt(0) // BigInt(1)
-        for (i,e) in enumerate(entries)
-            if i <= 3
-                top3 += BigInt(e.amount_minor)
-            end
-            hhi += e.share * e.share
-        end
-        (; top1_share=first(entries).share, top3_share=top3 // total, hhi)
-    else
-        (; top1_share=missing, top3_share=missing, hhi=missing)
-    end
+    profile = _concentration_profile([g.amount_minor for g in groups],coverage,total,(1,3))
+    entries = [(category=g.category, amount_minor=g.amount_minor, share=share)
+               for (g,share) in zip(groups,profile.shares)]
+    concentration = (; top1_share=profile.top_shares[1].share,
+        top3_share=profile.top_shares[2].share,hhi=profile.hhi)
     reconciliation = coverage == :complete ? :matched : :not_checked
     return (; coverage, expected_minor, observed_total_minor, reconciliation,
-            share_reason=reason, entries, concentration)
+            share_reason=profile.share_reason, entries, concentration)
 end
