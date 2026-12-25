@@ -72,6 +72,10 @@ revenue attribution, entry/exit activity and unattributed changes.
 See [Comparable calendar reporting](docs/CALENDAR_REPORTING.md) for quarter/year/YTD
 aggregation, exact year-over-year changes and multi-year reports.
 
+See [Financial statement ratios and working capital](docs/FINANCIAL_RATIOS.md)
+for exact liquidity, leverage, returns and turnover from explicit reconciled
+stock and flow observations.
+
 The [development policy](AGENTS.md) caps each Julia code file at 600 lines.
 
 See `docs/` for the provisional charter, methodology and model specification.
